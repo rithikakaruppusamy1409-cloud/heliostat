@@ -360,6 +360,30 @@ function setMessage(text, tone = "") {
   ui.message.className = tone;
 }
 
+function updateHud() {
+  const pct = Math.round(game.progress);
+  const energyVal = Math.round(game.energy);
+  const remaining = Math.max(0, Math.ceil(game.timeLimit - game.elapsed));
+  const timePct = Math.max(0, Math.min(100, ((game.timeLimit - game.elapsed) / game.timeLimit) * 100));
+
+  ui.level.textContent = String(game.level);
+  ui.score.textContent = pct + "%";
+  ui.scoreBar.style.width = pct + "%";
+  ui.energy.textContent = String(energyVal);
+  ui.energyBar.style.width = Math.max(0, Math.min(100, game.energy)) + "%";
+  ui.energyBar.style.backgroundColor = energyVal < 20 ? "#ff9b8d" : energyVal < 40 ? "#f4b942" : "#72e6a0";
+  ui.energy.classList.toggle("danger", energyVal < 20);
+  ui.score.classList.toggle("good", pct >= 100);
+
+  const actionsUntilShift = 5 - (game.actions % 5);
+  ui.actions.textContent = game.actions + " / " + game.gravity[game.gravityIndex] + " (" + actionsUntilShift + ")";
+
+  ui.time.textContent = remaining + "s";
+  ui.timeBar.style.width = timePct + "%";
+  ui.timeBar.style.backgroundColor = remaining <= 12 ? "#ff9b8d" : "#62d7ff";
+  ui.time.classList.toggle("danger", remaining <= 12);
+}
+
 function normalizeAngle(a) {
   while (a > Math.PI) a -= Math.PI * 2;
   while (a < -Math.PI) a += Math.PI * 2;
@@ -621,10 +645,6 @@ function drawTargets() {
   });
 }
 
-</script>
-</body>
-</html>
-
 function drawMirror() {
   // The mirror surface is PERPENDICULAR to the mirror normal (game.angle).
   const surfaceAngle = game.angle + Math.PI / 2;
@@ -720,3 +740,59 @@ function drawMirror() {
   ctx.fillText("Heliostat", MIRROR.x, 444);
   ctx.textAlign = "left";
 }
+
+function drawGravityIndicator() {
+  ctx.save();
+  ctx.fillStyle = "rgba(10, 22, 37, 0.82)";
+  ctx.strokeStyle = game.gravityShift > 0 ? "#f4b942" : "#355875";
+  ctx.lineWidth = game.gravityShift > 0 ? 2 : 1;
+  ctx.beginPath();
+  ctx.roundRect(745, 16, 138, 66, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#a9bfd6";
+  ctx.font = "bold 11px Arial";
+  ctx.fillText("GRAVITY", 760, 36);
+
+  const actionsLeft = 5 - (game.actions % 5);
+  ctx.fillStyle = "#8ea7c2";
+  ctx.font = "11px Arial";
+  ctx.fillText("SHIFT IN " + actionsLeft, 760, 56);
+
+  ctx.fillStyle = "#f4b942";
+  ctx.font = "bold 28px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText(game.gravity[game.gravityIndex], 855, 58);
+  ctx.restore();
+}
+
+function drawEnergyBarOnCanvas() {
+  ctx.save();
+  ctx.fillStyle = "rgba(10, 22, 37, 0.78)";
+  ctx.strokeStyle = "#355875";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(18, 438, 220, 54, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#a9bfd6";
+  ctx.font = "bold 11px Arial";
+  ctx.fillText("CRANK WIND ENERGY", 32, 458);
+  ctx.fillStyle = "#eaf2ff";
+  ctx.textAlign = "right";
+  ctx.fillText(Math.round(game.energy) + "%", 224, 458);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "rgba(255,255,255,0.12)";
+  ctx.fillRect(32, 468, 192, 10);
+  const ratio = Math.max(0, Math.min(1, game.energy / 100));
+  ctx.fillStyle = ratio < 0.2 ? "#ff9b8d" : ratio < 0.4 ? "#f4b942" : "#72e6a0";
+  ctx.fillRect(32, 468, 192 * ratio, 10);
+  ctx.restore();
+}
+
+</script>
+</body>
+</html>
