@@ -296,6 +296,20 @@ let particles = [];
 let holdTimer = null;
 let lastKeyCrank = 0;
 
+function initParticles() {
+  particles = Array.from({ length: 28 }, (_, i) => ({
+    x: (i * 97) % W,
+    y: (i * 53) % 415,
+    speed: 22 + (i % 5) * 10,
+    size: 1.5 + (i % 3) * 0.8,
+    alpha: 0.14 + (i % 4) * 0.07
+  }));
+}
+
+function makeTarget(y, phase, speed) {
+  return { x: 650, y, baseY: y, phase, speed, lit: 0, isCurrentlyLit: false, required: 100 };
+}
+
 </script>
 </body>
 </html>
