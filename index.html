@@ -406,6 +406,49 @@ function crank() {
   draw();
 }
 
+function pauseGame() {
+  if (game.ended) return;
+  stopHold();
+  game.paused = !game.paused;
+  ui.pause.textContent = game.paused ? "Resume (P)" : "Pause (P)";
+  setMessage(game.paused ? "Game paused." : "Mechanism resumed.");
+  if (!game.paused) {
+    lastFrame = performance.now();
+    animationId = requestAnimationFrame(loop);
+  } else {
+    draw();
+  }
+}
+
+function endGame(won, customMessage) {
+  stopHold();
+  game.ended = true;
+  game.won = won;
+  game.paused = false;
+  ui.pause.textContent = "Pause (P)";
+  if (won) {
+    ui.nextLevel.hidden = game.level !== 1;
+    setMessage(
+      customMessage || (game.level === 1
+        ? "STAGE CLEARED! Collector stayed illuminated. Try Level 2 or press R to replay."
+        : "VICTORY! Both split-lane collectors stayed illuminated. Press R to play again."),
+      "win"
+    );
+  } else {
+    ui.nextLevel.hidden = true;
+    const reason = game.energy <= 0
+      ? "Wind energy depleted"
+      : "The gust lull expired";
+    setMessage(customMessage || ("STALLED! " + reason + ". Press R to restart."), "lose");
+  }
+  updateHud();
+  draw();
+}
+
+</script>
+</body>
+</html>
+
 function updateHud() {
   const pct = Math.round(game.progress);
   const energyVal = Math.round(game.energy);
@@ -963,7 +1006,3 @@ function loop(timestamp) {
     animationId = requestAnimationFrame(loop);
   }
 }
-
-</script>
-</body>
-</html>
