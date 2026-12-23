@@ -360,6 +360,43 @@ function setMessage(text, tone = "") {
   ui.message.className = tone;
 }
 
+function drawBackground() {
+  const gradient = ctx.createLinearGradient(0, 0, 0, H);
+  gradient.addColorStop(0, "#142b43");
+  gradient.addColorStop(1, "#081321");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, W, H);
+
+  // Horizon and platform
+  ctx.fillStyle = "#203a50";
+  ctx.fillRect(0, 420, W, 90);
+  ctx.strokeStyle = "#355875";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 420);
+  ctx.lineTo(W, 420);
+  ctx.stroke();
+
+  // Sun glow
+  ctx.save();
+  ctx.shadowColor = "#ffd76b";
+  ctx.shadowBlur = 32;
+  ctx.fillStyle = "#ffd76b";
+  ctx.beginPath();
+  ctx.arc(SUN.x, SUN.y, 28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = "#fff4c9";
+  ctx.beginPath();
+  ctx.arc(SUN.x, SUN.y, 18, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#fff0b0";
+  ctx.font = "bold 13px Arial";
+  ctx.fillText("SUN", SUN.x - 14, SUN.y + 49);
+}
+
 </script>
 </body>
 </html>
