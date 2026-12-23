@@ -442,6 +442,34 @@ function drawMirror() {
   ctx.lineTo(MIRROR.x, 410);
   ctx.stroke();
 
+  // Animated crank wheel on pedestal
+  const hubX = MIRROR.x;
+  const hubY = 338;
+  const armLen = 30;
+  const knobX = hubX + Math.cos(game.crankAngle) * armLen;
+  const knobY = hubY + Math.sin(game.crankAngle) * armLen;
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(244, 185, 66, " + (0.28 + game.windPulse * 0.65) + ")";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(hubX, hubY, 20 + game.windPulse * 14, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#e6b95e";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(hubX, hubY);
+  ctx.lineTo(knobX, knobY);
+  ctx.stroke();
+
+  ctx.fillStyle = "#f4b942";
+  ctx.beginPath();
+  ctx.arc(knobX, knobY, 6 + game.windPulse * 2.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   // Mirror backing plate (behind the reflective face)
   const backOffset = -5;
   ctx.strokeStyle = "#486580";
