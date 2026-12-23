@@ -277,4 +277,25 @@ const GRAVITY_VECTORS = [
 ];
 
 // Scale canvas backing store for crisp HiDPI rendering while keeping 900x510 logical coords.
+function setupHiDpi() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+setupHiDpi();
+window.addEventListener("resize", () => {
+  setupHiDpi();
+  if (game.targets) draw();
+});
+
+let game = {};
+let lastFrame = 0;
+let animationId = 0;
+let particles = [];
+let holdTimer = null;
+let lastKeyCrank = 0;
+
 </script>
+</body>
+</html>
