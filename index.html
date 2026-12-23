@@ -408,10 +408,6 @@ function anyTargetLit() {
   return game.targets.some(t => t.isCurrentlyLit);
 }
 
-</script>
-</body>
-</html>
-
 function drawBackground() {
   const gradient = ctx.createLinearGradient(0, 0, 0, H);
   gradient.addColorStop(0, "#142b43");
@@ -473,6 +469,86 @@ function drawBackground() {
   ctx.font = "bold 13px Arial";
   ctx.fillText("SUN", SUN.x - 14, SUN.y + 49);
 }
+
+function drawIncomingBeam() {
+  ctx.save();
+  ctx.strokeStyle = game.energy > 0 ? "rgba(255, 224, 115, 0.58)" : "rgba(255, 224, 115, 0.22)";
+  ctx.lineWidth = game.energy > 0 ? 4 : 2;
+  ctx.shadowColor = "#ffd76b";
+  ctx.shadowBlur = game.energy > 0 ? 12 : 0;
+  ctx.beginPath();
+  ctx.moveTo(SUN.x, SUN.y);
+  ctx.lineTo(MIRROR.x, MIRROR.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawGuideRays() {
+  game.targets.forEach(target => {
+    if (target.isCurrentlyLit) return;
+    ctx.save();
+    ctx.setLineDash([5, 8]);
+    ctx.strokeStyle = "rgba(255, 224, 115, 0.2)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(MIRROR.x, MIRROR.y);
+    ctx.lineTo(target.x, target.y);
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function drawReflectedBeam() {
+  const refl = getReflectedDirection(game.angle);
+  if (!refl.frontFacing) return;
+
+  const litTarget = game.targets.find(t => t.isCurrentlyLit);
+  const length = 640;
+  let endX = MIRROR.x + refl.x * length;
+  let endY = MIRROR.y + refl.y * length;
+
+  // Clip nicely to canvas bounds
+  if (endY > 420 && refl.y > 0) {
+    const t = (420 - MIRROR.y) / refl.y;
+    endX = MIRROR.x + refl.x * t;
+    endY = 420;
+  }
+
+  ctx.save();
+  if (litTarget) {
+    // Strong focused golden beam directly lighting the locked collector
+    ctx.strokeStyle = "rgba(255, 229, 128, 0.92)";
+    ctx.lineWidth = 7;
+    ctx.shadowColor = "#ffd76b";
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    ctx.moveTo(MIRROR.x, MIRROR.y);
+    ctx.lineTo(litTarget.x, litTarget.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 250, 220, 0.95)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(MIRROR.x, MIRROR.y);
+    ctx.lineTo(litTarget.x, litTarget.y);
+    ctx.stroke();
+  } else {
+    // Real-time physically reflected sunbeam sweeping as the player rotates
+    ctx.strokeStyle = game.energy > 0 ? "rgba(255, 224, 115, 0.62)" : "rgba(255, 224, 115, 0.2)";
+    ctx.lineWidth = game.energy > 0 ? 4 : 2;
+    ctx.shadowColor = "#ffd76b";
+    ctx.shadowBlur = game.energy > 0 ? 10 : 0;
+    ctx.beginPath();
+    ctx.moveTo(MIRROR.x, MIRROR.y);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+</script>
+</body>
+</html>
 
 function drawMirror() {
   // The mirror surface is PERPENDICULAR to the mirror normal (game.angle).
