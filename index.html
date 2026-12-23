@@ -360,6 +360,56 @@ function setMessage(text, tone = "") {
   ui.message.className = tone;
 }
 
+function countAction() {
+  game.actions += 1;
+  if (game.actions % 5 === 0) {
+    game.gravityIndex = (game.gravityIndex + 1) % 4;
+    game.gravityShift = 1.1;
+    setMessage("Gravity shifted " + game.gravity[game.gravityIndex] + " after five actions!");
+    return true;
+  }
+  return false;
+}
+
+function rotateMirror(direction) {
+  if (game.ended || game.paused) return;
+  const next = Math.max(MIN_ANGLE, Math.min(MAX_ANGLE, game.angle + direction * ROTATE_STEP));
+  if (Math.abs(next - game.angle) < 1e-6) {
+    setMessage("Mirror reached its physical rotation stop.");
+    return;
+  }
+  game.angle = next;
+  const shifted = countAction();
+  if (!shifted && anyTargetLit()) {
+    setMessage("Beam locked! Keep cranking to sustain illumination.");
+  }
+  updateHud();
+  draw();
+}
+
+function crank() {
+  if (game.ended || game.paused) return;
+  if (game.energy <= 0) {
+    endGame(false, "No wind energy left. The mechanism has stalled!");
+    return;
+  }
+  game.energy = Math.min(100, game.energy + 8);
+  game.windPulse = 1;
+  game.crankAngle += Math.PI * 0.55;
+  const shifted = countAction();
+  if (shifted) {
+    setMessage("Crank +8 energy! Gravity shifted " + game.gravity[game.gravityIndex] + " after five actions!");
+  } else {
+    setMessage("Crank engaged: +8 wind energy.");
+  }
+  updateHud();
+  draw();
+}
+
+</script>
+</body>
+</html>
+
 function updateHud() {
   const pct = Math.round(game.progress);
   const energyVal = Math.round(game.energy);
@@ -819,7 +869,3 @@ function drawOverlay() {
   );
   ctx.restore();
 }
-
-</script>
-</body>
-</html>
