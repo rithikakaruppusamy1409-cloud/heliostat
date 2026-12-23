@@ -163,7 +163,6 @@
   }
 </style>
 </head>
-</head>
 <body>
 <div class="shell">
   <header>
@@ -444,10 +443,6 @@ function endGame(won, customMessage) {
   updateHud();
   draw();
 }
-
-</script>
-</body>
-</html>
 
 function updateHud() {
   const pct = Math.round(game.progress);
@@ -1006,3 +1001,87 @@ function loop(timestamp) {
     animationId = requestAnimationFrame(loop);
   }
 }
+
+// Pointer hold helper for touch/mouse buttons
+function startHold(actionFn, intervalMs) {
+  stopHold();
+  actionFn();
+  holdTimer = window.setInterval(actionFn, intervalMs);
+}
+function stopHold() {
+  if (holdTimer !== null) {
+    clearInterval(holdTimer);
+    holdTimer = null;
+  }
+}
+
+// Keyboard controls
+window.addEventListener("keydown", event => {
+  const key = event.key.toLowerCase();
+  if (["arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
+
+  if (key === "a" || key === "arrowleft") {
+    rotateMirror(-1);
+  } else if (key === "d" || key === "arrowright") {
+    rotateMirror(1);
+  } else if (key === " ") {
+    const now = performance.now();
+    if (!event.repeat || now - lastKeyCrank >= 140) {
+      lastKeyCrank = now;
+      crank();
+    }
+  } else if (key === "r") {
+    startLevel(game.level || 1);
+  } else if (key === "1") {
+    startLevel(1);
+  } else if (key === "2") {
+    startLevel(2);
+  } else if (key === "p") {
+    pauseGame();
+  }
+});
+
+// Button controls (supports tap and hold)
+function bindHoldButton(btn, fn, intervalMs) {
+  btn.addEventListener("pointerdown", event => {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    event.preventDefault();
+    startHold(fn, intervalMs);
+  });
+  btn.addEventListener("pointerup", stopHold);
+  btn.addEventListener("pointerleave", stopHold);
+  btn.addEventListener("pointercancel", stopHold);
+  btn.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      fn();
+    }
+  });
+}
+
+bindHoldButton(ui.left, () => rotateMirror(-1), 130);
+bindHoldButton(ui.right, () => rotateMirror(1), 130);
+bindHoldButton(ui.crank, crank, 160);
+window.addEventListener("pointerup", stopHold);
+
+ui.pause.addEventListener("click", pauseGame);
+ui.restart.addEventListener("click", () => startLevel(game.level || 1));
+ui.level1.addEventListener("click", () => startLevel(1));
+ui.level2.addEventListener("click", () => startLevel(2));
+ui.nextLevel.addEventListener("click", () => startLevel(2));
+
+// Clicking the left or right half of the canvas rotates the mirror.
+canvas.addEventListener("click", event => {
+  if (game.ended || game.paused) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * (W / rect.width);
+  if (x < W / 2) rotateMirror(-1);
+  else rotateMirror(1);
+});
+
+// Start Level 1 immediately.
+startLevel(1);
+</script>
+</body>
+</html>
