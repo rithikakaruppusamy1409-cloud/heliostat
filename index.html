@@ -360,6 +360,58 @@ function setMessage(text, tone = "") {
   ui.message.className = tone;
 }
 
+function normalizeAngle(a) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+function unitVector(ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len = Math.hypot(dx, dy) || 1;
+  return { x: dx / len, y: dy / len };
+}
+
+// Mirror normal bisects the unit vectors pointing from the mirror to the sun and collector.
+function requiredMirrorAngle(target) {
+  const toSun = unitVector(MIRROR.x, MIRROR.y, SUN.x, SUN.y);
+  const toTarget = unitVector(MIRROR.x, MIRROR.y, target.x, target.y);
+  return Math.atan2(toSun.y + toTarget.y, toSun.x + toTarget.x);
+}
+
+// True physical reflection of the incoming sun ray across the mirror normal.
+function getReflectedDirection(normalAngle) {
+  const incoming = unitVector(SUN.x, SUN.y, MIRROR.x, MIRROR.y);
+  const nx = Math.cos(normalAngle);
+  const ny = Math.sin(normalAngle);
+  const dot = incoming.x * nx + incoming.y * ny;
+  return {
+    frontFacing: dot < -0.02,
+    x: incoming.x - 2 * dot * nx,
+    y: incoming.y - 2 * dot * ny
+  };
+}
+
+function angleDifference(a, b) {
+  return Math.abs(normalizeAngle(a - b));
+}
+
+function isTargetLit(target) {
+  const refl = getReflectedDirection(game.angle);
+  if (!refl.frontFacing) return false;
+  const needed = requiredMirrorAngle(target);
+  return angleDifference(game.angle, needed) < CAPTURE_TOLERANCE;
+}
+
+function anyTargetLit() {
+  return game.targets.some(t => t.isCurrentlyLit);
+}
+
+</script>
+</body>
+</html>
+
 function drawBackground() {
   const gradient = ctx.createLinearGradient(0, 0, 0, H);
   gradient.addColorStop(0, "#142b43");
@@ -517,7 +569,3 @@ function drawMirror() {
   ctx.fillText("Heliostat", MIRROR.x, 444);
   ctx.textAlign = "left";
 }
-
-</script>
-</body>
-</html>
