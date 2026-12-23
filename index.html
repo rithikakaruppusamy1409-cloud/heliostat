@@ -793,6 +793,33 @@ function drawEnergyBarOnCanvas() {
   ctx.restore();
 }
 
+function drawOverlay() {
+  if (!game.ended && !game.paused) return;
+  ctx.save();
+  ctx.fillStyle = "rgba(3, 9, 17, 0.72)";
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  ctx.fillStyle = game.paused ? "#f4c96c" : (game.won ? "#8dffbc" : "#ff9b8d");
+  ctx.font = "bold 40px Arial";
+  ctx.fillText(
+    game.paused ? "PAUSED" : (game.won ? "STAGE CLEARED" : "MECHANISM STALLED"),
+    W / 2,
+    H / 2 - 10
+  );
+  ctx.fillStyle = "#eaf2ff";
+  ctx.font = "17px Arial";
+  ctx.fillText(
+    game.paused
+      ? "Press P or Resume to continue"
+      : (game.won && game.level === 1
+          ? "Click Next Level, press 2, or press R to replay"
+          : "Press R or Restart to try again"),
+    W / 2,
+    H / 2 + 28
+  );
+  ctx.restore();
+}
+
 </script>
 </body>
 </html>
