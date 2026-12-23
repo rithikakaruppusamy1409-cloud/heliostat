@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G1277 - Kinetic Heliostat</title>
+</head>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <h1>G1277: Kinetic Heliostat</h1>
+      <div class="tag">Logic &bull; Momentum-crank heliostat &bull; Two playable levels</div>
+    </div>
+    <div class="controls header-controls">
+      <button class="secondary active" id="level1Btn" type="button">Level 1</button>
+      <button class="secondary" id="level2Btn" type="button">Level 2</button>
+      <button id="restartBtn" type="button">Restart (R)</button>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="hud">
+      <div class="stat">
+        <small>LEVEL</small>
+        <strong id="levelValue">1</strong>
+      </div>
+      <div class="stat">
+        <small>ILLUMINATION</small>
+        <strong id="scoreValue">0%</strong>
+        <div class="meter"><span id="scoreBar" style="background:#72e6a0"></span></div>
+      </div>
+      <div class="stat">
+        <small>WIND ENERGY</small>
+        <strong id="energyValue">60</strong>
+        <div class="meter"><span id="energyBar"></span></div>
+      </div>
+      <div class="stat">
+        <small>ACTIONS / GRAVITY</small>
+        <strong id="actionValue">0 / &darr;</strong>
+      </div>
+      <div class="stat">
+        <small>GUST LULL</small>
+        <strong id="timeValue">60s</strong>
+        <div class="meter"><span id="timeBar" style="background:#62d7ff"></span></div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="900" height="510" aria-label="Kinetic Heliostat game area"></canvas>
+    </div>
+
+    <div id="message" role="status" aria-live="polite">Align the mirror, then crank to keep the collector illuminated.</div>
+
+    <div class="controls">
+      <button id="leftBtn" class="secondary" type="button">Rotate &minus; (A / &larr;)</button>
+      <button id="rightBtn" class="secondary" type="button">Rotate + (D / &rarr;)</button>
+      <button id="crankBtn" type="button">Crank (Space)</button>
+      <button id="pauseBtn" class="secondary" type="button">Pause (P)</button>
+      <button id="nextLevelBtn" type="button" hidden>Next Level &rarr;</button>
+    </div>
+
+    <div class="help">
+      <b>How to play:</b> Rotate the heliostat mirror until the reflected sunbeam hits the moving collector.
+      Tap or hold <b>Space</b> / <b>Crank</b> to add wind energy. Keep the collector illuminated until progress
+      reaches 100%. Every fifth action shifts gravity 90&deg; clockwise. In Level 2, illuminate both collectors
+      across the split lanes. If the gust-lull timer expires or energy reaches zero, the stage stalls.
+      Click the left or right half of the canvas to rotate. Press <b>1</b>/<b>2</b> to pick a level, <b>P</b> to pause,
+      or <b>R</b> to restart.
+    </div>
+  </section>
+</div>
+
+</body>
+</html>
