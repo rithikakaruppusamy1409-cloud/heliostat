@@ -310,6 +310,56 @@ function makeTarget(y, phase, speed) {
   return { x: 650, y, baseY: y, phase, speed, lit: 0, isCurrentlyLit: false, required: 100 };
 }
 
+function startLevel(levelNumber) {
+  cancelAnimationFrame(animationId);
+  stopHold();
+
+  game = {
+    level: levelNumber,
+    angle: levelNumber === 1 ? -1.06 : -1.26,
+    energy: 60,
+    actions: 0,
+    gravityIndex: 0,
+    gravity: GRAVITY_DIRS,
+    gravityShift: 0,
+    elapsed: 0,
+    timeLimit: levelNumber === 1 ? 60 : 75,
+    progress: 0,
+    targets: levelNumber === 1
+      ? [makeTarget(255, 0, 0.75)]
+      : [makeTarget(155, 0, 0.85), makeTarget(345, 2.2, 0.68)],
+    paused: false,
+    ended: false,
+    won: false,
+    crankAngle: 0,
+    windPulse: 0,
+    statusText: levelNumber === 1
+      ? "Align the mirror so the reflected beam strikes the collector, then crank for wind energy."
+      : "Level 2: Alternate the beam between both split-lane collectors before either cools down!"
+  };
+
+  initParticles();
+  ui.pause.textContent = "Pause (P)";
+  ui.nextLevel.hidden = true;
+  ui.level1.classList.toggle("active", levelNumber === 1);
+  ui.level2.classList.toggle("active", levelNumber === 2);
+  ui.message.className = "";
+  ui.message.textContent = game.statusText;
+
+  updateTargetsAndOptics(0);
+  updateHud();
+  draw();
+
+  lastFrame = performance.now();
+  animationId = requestAnimationFrame(loop);
+}
+
+function setMessage(text, tone = "") {
+  game.statusText = text;
+  ui.message.textContent = text;
+  ui.message.className = tone;
+}
+
 </script>
 </body>
 </html>
