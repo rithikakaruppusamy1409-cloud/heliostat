@@ -406,10 +406,6 @@ function crank() {
   draw();
 }
 
-</script>
-</body>
-</html>
-
 function updateHud() {
   const pct = Math.round(game.progress);
   const energyVal = Math.round(game.energy);
@@ -480,6 +476,78 @@ function isTargetLit(target) {
 
 function anyTargetLit() {
   return game.targets.some(t => t.isCurrentlyLit);
+}
+
+function updateTargetsAndOptics(dt) {
+  // Gravity rotates 90 deg clockwise after every 5 actions: down, left, up, right.
+  const gVec = GRAVITY_VECTORS[game.gravityIndex];
+  const shiftPhase = Math.max(0, Math.min(1, game.gravityShift / 1.1));
+  const shiftBoost = Math.sin(shiftPhase * Math.PI) * 8;
+
+  game.targets.forEach(target => {
+    target.phase += dt * target.speed;
+    const ampX = game.level === 1 ? 42 : 54;
+    const ampY = game.level === 1 ? 18 : 25;
+    target.x = 650 + Math.sin(target.phase) * ampX + gVec.x * shiftBoost;
+    target.y = target.baseY + Math.sin(target.phase * 0.72) * ampY + gVec.y * shiftBoost;
+    target.x = Math.max(545, Math.min(820, target.x));
+    const minY = game.level === 1 ? 90 : (target.baseY < 255 ? 88 : 288);
+    const maxY = game.level === 1 ? 370 : (target.baseY < 255 ? 222 : 368);
+    target.y = Math.max(minY, Math.min(maxY, target.y));
+
+    const lit = isTargetLit(target) && game.energy > 0;
+    target.isCurrentlyLit = lit;
+
+    if (dt > 0) {
+      if (target.lit >= 100) {
+        target.lit = 100;
+      } else if (lit) {
+        target.lit = Math.min(100, target.lit + dt * (game.level === 1 ? 22 : 17));
+        game.energy = Math.max(0, game.energy - dt * (game.level === 1 ? 0.48 : 0.68));
+      } else {
+        target.lit = Math.max(0, target.lit - dt * 5);
+      }
+    }
+  });
+}
+
+function update(dt) {
+  if (game.ended || game.paused) return;
+
+  game.elapsed += dt;
+  game.windPulse = Math.max(0, game.windPulse - dt * 2.1);
+  game.gravityShift = Math.max(0, game.gravityShift - dt);
+
+  // Move wind dust particles in the active gravity direction.
+  const gVec = GRAVITY_VECTORS[game.gravityIndex];
+  const windBoost = 1 + game.windPulse * 2.5;
+  particles.forEach(p => {
+    p.x += (gVec.x * 26 + 22) * windBoost * dt;
+    p.y += gVec.y * 26 * windBoost * dt;
+    if (p.x > W) p.x -= W;
+    if (p.x < 0) p.x += W;
+    if (p.y > 418) p.y -= 418;
+    if (p.y < 0) p.y += 418;
+  });
+
+  updateTargetsAndOptics(dt);
+
+  // Friction and wind loss slowly drain energy.
+  game.energy = Math.max(0, game.energy - dt * 0.22);
+
+  const total = game.targets.reduce((sum, t) => sum + t.lit, 0);
+  game.progress = total / game.targets.length;
+
+  if (game.targets.every(t => t.lit >= 100)) {
+    endGame(true);
+    return;
+  }
+  if (game.elapsed >= game.timeLimit || game.energy <= 0) {
+    endGame(false);
+    return;
+  }
+
+  updateHud();
 }
 
 function drawBackground() {
@@ -869,3 +937,33 @@ function drawOverlay() {
   );
   ctx.restore();
 }
+
+function draw() {
+  drawBackground();
+  drawGuideRays();
+  drawIncomingBeam();
+  drawReflectedBeam();
+  drawTargets();
+  drawMirror();
+  drawGravityIndicator();
+  drawEnergyBarOnCanvas();
+  drawOverlay();
+}
+
+function loop(timestamp) {
+  if (game.paused || game.ended) {
+    draw();
+    return;
+  }
+  const dt = Math.min((timestamp - lastFrame) / 1000, 0.05);
+  lastFrame = timestamp;
+  update(dt);
+  draw();
+  if (!game.ended && !game.paused) {
+    animationId = requestAnimationFrame(loop);
+  }
+}
+
+</script>
+</body>
+</html>
