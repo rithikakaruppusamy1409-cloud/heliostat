@@ -367,6 +367,31 @@ function drawBackground() {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, W, H);
 
+  // Subtle ambient particles responding to gravity & crank pulses
+  particles.forEach(p => {
+    ctx.fillStyle = `rgba(180, 220, 255, ${p.alpha + game.windPulse * 0.14})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Split-lane track divider for Level 2
+  if (game.level === 2) {
+    ctx.save();
+    ctx.setLineDash([8, 8]);
+    ctx.strokeStyle = "rgba(120, 168, 212, 0.26)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(495, 255);
+    ctx.lineTo(860, 255);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(169, 191, 214, 0.55)";
+    ctx.font = "11px Arial";
+    ctx.fillText("LANE A", 808, 246);
+    ctx.fillText("LANE B", 808, 270);
+    ctx.restore();
+  }
+
   // Horizon and platform
   ctx.fillStyle = "#203a50";
   ctx.fillRect(0, 420, W, 90);
