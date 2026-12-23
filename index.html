@@ -230,5 +230,51 @@
   </section>
 </div>
 
-</body>
-</html>
+<script>
+"use strict";
+
+// ------------------------------------------------------------
+// G1277: KINETIC HELIOSTAT - fully functional HTML5 Canvas game
+// ------------------------------------------------------------
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const ui = {
+  level: document.getElementById("levelValue"),
+  score: document.getElementById("scoreValue"),
+  scoreBar: document.getElementById("scoreBar"),
+  energy: document.getElementById("energyValue"),
+  energyBar: document.getElementById("energyBar"),
+  actions: document.getElementById("actionValue"),
+  time: document.getElementById("timeValue"),
+  timeBar: document.getElementById("timeBar"),
+  message: document.getElementById("message"),
+  level1: document.getElementById("level1Btn"),
+  level2: document.getElementById("level2Btn"),
+  restart: document.getElementById("restartBtn"),
+  left: document.getElementById("leftBtn"),
+  right: document.getElementById("rightBtn"),
+  crank: document.getElementById("crankBtn"),
+  pause: document.getElementById("pauseBtn"),
+  nextLevel: document.getElementById("nextLevelBtn")
+};
+
+const W = 900;
+const H = 510;
+const SUN = { x: 85, y: 105 };
+const MIRROR = { x: 300, y: 255, length: 96 };
+const TARGET_RADIUS = 18;
+const CAPTURE_TOLERANCE = 0.08;
+const ROTATE_STEP = 0.065;
+const MIN_ANGLE = -1.65;
+const MAX_ANGLE = -1.02;
+const GRAVITY_DIRS = ["↓", "←", "↑", "→"];
+const GRAVITY_VECTORS = [
+  { x: 0, y: 1 },
+  { x: -1, y: 0 },
+  { x: 0, y: -1 },
+  { x: 1, y: 0 }
+];
+
+// Scale canvas backing store for crisp HiDPI rendering while keeping 900x510 logical coords.
+</script>
